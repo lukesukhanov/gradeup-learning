@@ -11,7 +11,7 @@ CREATE TABLE topic (
     title text NOT NULL,
     content text NOT NULL,
 
-    UNIQUE (owner_id, parent_id, title) NULLS NOT DISTINCT
+    UNIQUE NULLS NOT DISTINCT (owner_id, parent_id, title)
 );
 
 COMMENT ON TABLE topic
