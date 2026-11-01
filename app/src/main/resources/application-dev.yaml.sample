@@ -8,10 +8,10 @@ spring:
   # Настройки источника данных.
   datasource:
     # URL.
-    url: jdbc:postgresql://127.0.0.1:5432/gradeup_learning
+    url: jdbc:postgresql://127.0.0.1:35432/gradeup_learning
 
     # Логин.
-    username: postgres
+    username: gradeup_learning
 
     # Пароль.
     password: 12345678
