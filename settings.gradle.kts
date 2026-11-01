@@ -13,3 +13,5 @@ plugins {
 }
 
 rootProject.name = "gradeup-learning"
+
+include("app")
