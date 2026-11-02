@@ -4,6 +4,7 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import ru.lukesv.gradeup.learning.app.ids.WithTopicId;
 import ru.lukesv.shared.ids.WithUserId;
 
@@ -20,7 +21,7 @@ public class Topic implements WithTopicId, WithUserId {
   private final UUID ownerId;
 
   /** ID родительского топика. */
-  private final UUID parentId;
+  private final @Nullable UUID parentId;
 
   /** Название топика. */
   private final String title;
