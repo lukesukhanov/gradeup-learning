@@ -41,3 +41,18 @@ spring:
   liquibase:
     # Путь до файла с логом миграций.
     change-log: classpath:/migrations/postgres/changelog.yaml
+
+  # Настройки безопасности.
+  security:
+    # Настройки сервера ресурсов OAuth2.
+    oauth2.resourceserver:
+      # Настройки ожидаемого access токена.
+      jwt:
+        # Список поддерживаемых алгоритмов подписи access токена.
+        jws-algorithms: RS256
+
+        # Ожидаемый URI сервера авторизации, выпустившего access токен.
+        issuer-uri: ${OAUTH_ISSUER_URI}
+
+        # Название данного сервера ресурсов.
+        audiences: gradeup
