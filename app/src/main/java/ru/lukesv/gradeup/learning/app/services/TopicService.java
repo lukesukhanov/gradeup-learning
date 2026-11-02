@@ -4,7 +4,7 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.lukesv.gradeup.learning.app.models.Topic;
+import ru.lukesv.gradeup.learning.app.dtos.service.TopicDTO;
 import ru.lukesv.gradeup.learning.app.repositories.postgres.TopicRepository;
 import ru.lukesv.shared.ids.UserId;
 
@@ -25,8 +25,8 @@ public class TopicService {
    * @param ownerId ID владельца.
    * @return Топики, принадлежащие указанному пользователю.
    */
-  public List<Topic> getByOwnerId(UserId ownerId) {
-    return this.topicRepository.getByOwnerId(ownerId);
+  public List<TopicDTO> getByOwnerId(UserId ownerId) {
+    return this.topicRepository.getByOwnerId(ownerId).stream().map(TopicDTO::of).toList();
   }
 
   // endregion
