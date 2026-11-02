@@ -31,7 +31,7 @@ public final class GetUserTopicsResponseDTO {
   }
 
   // endregion
-  // region Nested types
+  // region Types
 
   /** Топик. */
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
