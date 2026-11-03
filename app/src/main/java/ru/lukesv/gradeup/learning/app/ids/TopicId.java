@@ -9,13 +9,6 @@ import ru.lukesv.shared.ids.Id;
 @SuperBuilder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
 public class TopicId extends Id {
-  // region Constructors
-
-  private TopicId(UUID value) {
-    super(value);
-  }
-
-  // endregion
   // region Factories
 
   public static TopicId of(UUID value) {

@@ -4,12 +4,14 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import ru.lukesv.gradeup.learning.app.dtos.service.UserDTO;
 import ru.lukesv.gradeup.learning.app.services.UserService;
 import ru.lukesv.shared.starters.service.codes.ServiceErrors;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 
 /** Валидации пользователя. */
+@Service
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class UserValidations {
   // region Dependencies

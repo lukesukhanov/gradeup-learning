@@ -1,6 +1,7 @@
 package ru.lukesv.gradeup.learning.app.controllers;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -40,8 +41,9 @@ public class TopicController {
   @GetMapping("/api/v1/users/{userId}/topics")
   ResponseEntity<?> getUserTopics(
       @AuthenticationPrincipal Jwt accessToken, @PathVariable UUID userId) {
+    String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
     GetUserTopicsRequestValidator.Result validationResult =
-        this.getUserTopicsRequestValidator.validate(accessToken.getSubject(), userId);
+        this.getUserTopicsRequestValidator.validate(oAuthUserId, userId);
     List<TopicDTO> userTopics = this.topicService.getByOwnerId(validationResult.getUserId());
     GetUserTopicsResponseDTO responseBody = GetUserTopicsResponseDTO.of(userTopics);
     return ResponseEntity.ok(responseBody);
