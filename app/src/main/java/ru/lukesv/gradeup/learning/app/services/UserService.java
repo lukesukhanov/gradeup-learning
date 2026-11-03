@@ -3,13 +3,13 @@ package ru.lukesv.gradeup.learning.app.services;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
 import ru.lukesv.gradeup.learning.app.dtos.service.UserDTO;
 import ru.lukesv.gradeup.learning.app.models.User;
 import ru.lukesv.gradeup.learning.app.repositories.postgres.UserRepository;
 
 /** Сервис для работы с пользователями. */
-@Repository
+@Service
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class UserService {
   // region Dependencies
