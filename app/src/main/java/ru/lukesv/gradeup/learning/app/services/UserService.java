@@ -1,6 +1,5 @@
 package ru.lukesv.gradeup.learning.app.services;
 
-import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,24 +19,18 @@ public class UserService {
   // region Public
 
   /**
-   * Создаёт пользователя с указанным ID на стороне OAuth провайдера.
+   * Возвращает существующего или создаёт нового пользователя с указанным ID на стороне OAuth
+   * провайдера.
    *
    * @param oAuthUserId ID пользователя на стороне OAuth провайдера.
    * @return Созданный пользователь.
    */
-  public UserDTO create(String oAuthUserId) {
-    User user = this.userRepository.create(oAuthUserId);
+  public UserDTO getOrCreateByOAuthUserId(String oAuthUserId) {
+    User user =
+        this.userRepository
+            .getByOAuthUserId(oAuthUserId)
+            .orElse(this.userRepository.create(oAuthUserId));
     return UserDTO.of(user);
-  }
-
-  /**
-   * Возвращает пользователя по ID на стороне OAuth провайдера.
-   *
-   * @param oAuthUserId ID пользователя на стороне OAuth провайдера.
-   * @return Пользователь с указанным ID на стороне OAuth провайдера.
-   */
-  public Optional<UserDTO> getByOAuthUserId(String oAuthUserId) {
-    return this.userRepository.getByOAuthUserId(oAuthUserId).map(UserDTO::of);
   }
 
   // endregion
