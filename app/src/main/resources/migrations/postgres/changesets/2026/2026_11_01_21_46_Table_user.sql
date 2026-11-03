@@ -6,7 +6,7 @@ CREATE TABLE "user" (
     created_date timestamptz NOT NULL,
     modified_date timestamptz NOT NULL,
     version bigint NOT NULL,
-    oauth_user_id text NOT NULL
+    oauth_user_id text NOT NULL UNIQUE
 );
 
 COMMENT ON TABLE "user"
