@@ -22,9 +22,6 @@ public class Topic implements WithTopicId {
   /** Название топика. */
   private final String title;
 
-  /** Содержимое топика. */
-  private final String content;
-
   // endregion
   // region Public
 

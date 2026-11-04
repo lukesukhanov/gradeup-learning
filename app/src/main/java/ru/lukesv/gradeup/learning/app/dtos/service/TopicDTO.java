@@ -25,9 +25,6 @@ public class TopicDTO implements WithTopicId {
   /** Название топика. */
   private final String title;
 
-  /** Содержимое топика. */
-  private final String content;
-
   // endregion
   // region Public
 
@@ -44,7 +41,6 @@ public class TopicDTO implements WithTopicId {
         .id(topic.getId())
         .parentId(topic.getParentId())
         .title(topic.getTitle())
-        .content(topic.getContent())
         .build();
   }
 

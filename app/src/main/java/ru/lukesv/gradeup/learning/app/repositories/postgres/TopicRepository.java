@@ -29,7 +29,7 @@ public class TopicRepository {
   public List<Topic> getByOwnerId(UserId ownerId) {
     String sqlQuery =
         """
-            SELECT id, owner_id, parent_id, title, content
+            SELECT id, owner_id, parent_id, title
             WHERE owner_id = :ownerId;""";
     return this.jdbcClient
         .sql(sqlQuery)
