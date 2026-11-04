@@ -49,9 +49,6 @@ public final class GetUserTopicsResponseDTO {
     /** Название топика. */
     private final String title;
 
-    /** Содержимое топика. */
-    private final String content;
-
     /** Число карточек в топике. */
     private final int cardsCount;
 
@@ -71,7 +68,6 @@ public final class GetUserTopicsResponseDTO {
           .id(topic.getId())
           .parentId(topic.getParentId())
           .title(topic.getTitle())
-          .content(topic.getContent())
           .cardsCount(0)
           .build();
     }
