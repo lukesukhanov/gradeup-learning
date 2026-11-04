@@ -52,6 +52,9 @@ public final class GetUserTopicsResponseDTO {
     /** Содержимое топика. */
     private final String content;
 
+    /** Число карточек в топике. */
+    private final int cardsCount;
+
     // endregion
     // region Public
 
@@ -69,6 +72,7 @@ public final class GetUserTopicsResponseDTO {
           .parentId(topic.getParentId())
           .title(topic.getTitle())
           .content(topic.getContent())
+          .cardsCount(0)
           .build();
     }
 
