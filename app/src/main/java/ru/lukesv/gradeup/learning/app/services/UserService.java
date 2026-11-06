@@ -29,7 +29,7 @@ public class UserService {
     User user =
         this.userRepository
             .getByOAuthUserId(oAuthUserId)
-            .orElse(this.userRepository.create(oAuthUserId));
+            .orElseGet(() -> this.userRepository.create(oAuthUserId));
     return UserDTO.of(user);
   }
 
