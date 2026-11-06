@@ -19,7 +19,7 @@ public class UserDTO implements WithUserId {
   private final UUID id;
 
   /** ID пользователя на стороне OAuth провайдера. */
-  private final String oAuthUserId;
+  private final String oauthUserId;
 
   // endregion
   // region Public
@@ -33,7 +33,7 @@ public class UserDTO implements WithUserId {
   // region Factories
 
   public static UserDTO of(User user) {
-    return UserDTO.builder().id(user.getId()).oAuthUserId(user.getOauthUserId()).build();
+    return UserDTO.builder().id(user.getId()).oauthUserId(user.getOauthUserId()).build();
   }
 
   // endregion
