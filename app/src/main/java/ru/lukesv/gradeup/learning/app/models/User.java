@@ -18,7 +18,7 @@ public class User implements WithUserId {
   private final UUID id;
 
   /** ID пользователя на стороне OAuth провайдера. */
-  private final String oAuthUserId;
+  private final String oauthUserId;
 
   // endregion
   // region Public
@@ -31,8 +31,8 @@ public class User implements WithUserId {
   // endregion
   // region Factories
 
-  public static User create(String oAuthUserId) {
-    return User.builder().id(UUID.randomUUID()).oAuthUserId(oAuthUserId).build();
+  public static User create(String oauthUserId) {
+    return User.builder().id(UUID.randomUUID()).oauthUserId(oauthUserId).build();
   }
 
   // endregion

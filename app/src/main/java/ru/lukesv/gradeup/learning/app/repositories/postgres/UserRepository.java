@@ -21,11 +21,11 @@ public class UserRepository {
   /**
    * Создаёт пользователя с указанным ID на стороне OAuth провайдера.
    *
-   * @param oAuthUserId ID пользователя на стороне OAuth провайдера.
+   * @param oauthUserId ID пользователя на стороне OAuth провайдера.
    * @return Созданный пользователь.
    */
-  public User create(String oAuthUserId) {
-    User createdUser = User.create(oAuthUserId);
+  public User create(String oauthUserId) {
+    User createdUser = User.create(oauthUserId);
     String sqlQuery =
         """
             INSERT INTO "user" (id, oauth_user_id)
@@ -33,7 +33,7 @@ public class UserRepository {
     this.jdbcClient
         .sql(sqlQuery)
         .param("id", createdUser.getId())
-        .param("oAuthUserId", createdUser.getOAuthUserId())
+        .param("oAuthUserId", createdUser.getOauthUserId())
         .update();
     return createdUser;
   }
@@ -41,18 +41,18 @@ public class UserRepository {
   /**
    * Возвращает пользователя по ID на стороне OAuth провайдера.
    *
-   * @param oAuthUserId ID пользователя на стороне OAuth провайдера.
+   * @param oauthUserId ID пользователя на стороне OAuth провайдера.
    * @return Пользователь с указанным ID на стороне OAuth провайдера.
    */
-  public Optional<User> getByOAuthUserId(String oAuthUserId) {
+  public Optional<User> getByOAuthUserId(String oauthUserId) {
     String sqlQuery =
         """
             SELECT id, oauth_user_id
             FROM "user"
-            WHERE oauth_user_id = :oAuthUserId;""";
+            WHERE oauth_user_id = :oauthUserId;""";
     return this.jdbcClient
         .sql(sqlQuery)
-        .param("oAuthUserId", oAuthUserId)
+        .param("oauthUserId", oauthUserId)
         .query(User.class)
         .optional();
   }
