@@ -12,7 +12,7 @@ import ru.lukesv.gradeup.learning.app.ids.WithTopicId;
 import ru.lukesv.gradeup.learning.app.models.Topic;
 
 /** Тело ответа для получения топиков, принадлежащих указанному пользователю. */
-@RequiredArgsConstructor
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder(access = AccessLevel.PRIVATE)
 @Getter
 public final class GetUserTopicsResponseDTO {
