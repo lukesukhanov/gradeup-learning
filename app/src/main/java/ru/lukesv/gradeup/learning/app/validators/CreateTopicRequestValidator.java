@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import ru.lukesv.gradeup.learning.app.dtos.request.CreateTopicRequestDTO;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
@@ -36,11 +37,10 @@ public class CreateTopicRequestValidator {
    */
   public Result validate(UserId currentUserId, CreateTopicRequestDTO requestBody) {
     String normalizedTitle = requestBody.getTitle().trim();
-    this.topicValidations.requireUniqueTitle(
-        currentUserId,
-        requestBody.getParentId() == null ? null : TopicId.of(requestBody.getParentId()),
-        normalizedTitle);
-    return Result.of(normalizedTitle);
+    TopicId parentId =
+        requestBody.getParentId() == null ? null : TopicId.of(requestBody.getParentId());
+    this.topicValidations.requireUniqueTitle(currentUserId, parentId, normalizedTitle);
+    return Result.of(parentId, normalizedTitle);
   }
 
   // endregion
@@ -53,14 +53,17 @@ public class CreateTopicRequestValidator {
   public static final class Result {
     // region Fields
 
+    /** ID родительского топика. */
+    private final @Nullable TopicId parentId;
+
     /** Нормализованное название топика. */
     private final String normalizedTitle;
 
     // endregion
     // region Factories
 
-    private static Result of(String normalizedTitle) {
-      return Result.builder().normalizedTitle(normalizedTitle).build();
+    private static Result of(@Nullable TopicId parentId, String normalizedTitle) {
+      return Result.builder().parentId(parentId).normalizedTitle(normalizedTitle).build();
     }
 
     // endregion
