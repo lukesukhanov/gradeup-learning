@@ -1,20 +1,27 @@
 package ru.lukesv.gradeup.learning.app.controllers;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import ru.lukesv.gradeup.learning.app.dtos.request.CreateTopicRequestDTO;
+import ru.lukesv.gradeup.learning.app.dtos.response.CreateTopicResponseDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.GetUserTopicsResponseDTO;
 import ru.lukesv.gradeup.learning.app.dtos.service.TopicDTO;
-import ru.lukesv.gradeup.learning.app.dtos.service.UserDTO;
+import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.gradeup.learning.app.services.TopicService;
 import ru.lukesv.gradeup.learning.app.services.UserService;
+import ru.lukesv.gradeup.learning.app.validators.CreateTopicRequestValidator;
 import ru.lukesv.shared.ids.UserId;
 
 /** Контроллер для работы с топиками. */
@@ -24,12 +31,36 @@ import ru.lukesv.shared.ids.UserId;
 public class TopicController {
   // region Dependencies
 
+  private final CreateTopicRequestValidator createTopicRequestValidator;
+
   private final TopicService topicService;
 
   private final UserService userService;
 
   // endregion
   // region API
+
+  /**
+   * Создаёт топик.
+   *
+   * @param accessToken Access токен.
+   * @param requestBody Тело запроса.
+   * @return Ответ.
+   */
+  @PostMapping("/api/v1/topics")
+  ResponseEntity<?> createTopic(
+      @AuthenticationPrincipal Jwt accessToken,
+      @Valid @RequestBody CreateTopicRequestDTO requestBody) {
+    String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
+    UserId currentUserId = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
+    CreateTopicRequestValidator.Result validationResult =
+        this.createTopicRequestValidator.validate(currentUserId, requestBody);
+    TopicId createdTopicId =
+        this.topicService.create(
+            currentUserId, validationResult.getParentId(), validationResult.getNormalizedTitle());
+    CreateTopicResponseDTO responseBody = CreateTopicResponseDTO.of(createdTopicId);
+    return ResponseEntity.status(HttpStatus.CREATED).body(responseBody);
+  }
 
   /**
    * Возвращает топики, принадлежащие текущему пользователю.
@@ -40,8 +71,8 @@ public class TopicController {
   @GetMapping("/api/v1/me/topics")
   ResponseEntity<?> getCurrentUserTopics(@AuthenticationPrincipal Jwt accessToken) {
     String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
-    UserDTO currentUser = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
-    List<TopicDTO> userTopics = this.topicService.getByOwnerId(UserId.of(currentUser));
+    UserId currentUserId = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
+    List<TopicDTO> userTopics = this.topicService.getByOwnerId(currentUserId);
     GetUserTopicsResponseDTO responseBody = GetUserTopicsResponseDTO.of(userTopics);
     return ResponseEntity.ok(responseBody);
   }
