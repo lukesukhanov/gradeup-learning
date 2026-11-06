@@ -1,11 +1,12 @@
 package ru.lukesv.gradeup.learning.app.repositories.postgres;
 
 import java.util.Optional;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
-import ru.lukesv.gradeup.learning.app.models.User;
+import ru.lukesv.shared.ids.UserId;
 
 /** Репозиторий для работы с пользователями. */
 @Repository
@@ -22,39 +23,42 @@ public class UserRepository {
    * Создаёт пользователя с указанным ID на стороне OAuth провайдера.
    *
    * @param oauthUserId ID пользователя на стороне OAuth провайдера.
-   * @return Созданный пользователь.
+   * @return ID созданного пользователя.
    */
-  public User create(String oauthUserId) {
-    User createdUser = User.create(oauthUserId);
+  public UserId create(String oauthUserId) {
+    UserId createdUserId = UserId.of(UUID.randomUUID());
     String sqlQuery =
         """
-            INSERT INTO "user" (id, oauth_user_id)
-                VALUES (:id, :oAuthUserId);""";
+        INSERT INTO "user" (id, oauth_user_id)
+            VALUES (:id, :oauthUserId);
+        """;
     this.jdbcClient
         .sql(sqlQuery)
-        .param("id", createdUser.getId())
-        .param("oAuthUserId", createdUser.getOauthUserId())
+        .param("id", createdUserId.getValue())
+        .param("oauthUserId", oauthUserId)
         .update();
-    return createdUser;
+    return createdUserId;
   }
 
   /**
-   * Возвращает пользователя по ID на стороне OAuth провайдера.
+   * Возвращает ID пользователя по ID на стороне OAuth провайдера.
    *
    * @param oauthUserId ID пользователя на стороне OAuth провайдера.
-   * @return Пользователь с указанным ID на стороне OAuth провайдера.
+   * @return ID пользователя.
    */
-  public Optional<User> getByOAuthUserId(String oauthUserId) {
+  public Optional<UserId> getByOAuthUserId(String oauthUserId) {
     String sqlQuery =
         """
-            SELECT id, oauth_user_id
-            FROM "user"
-            WHERE oauth_user_id = :oauthUserId;""";
+        SELECT id
+        FROM "user"
+        WHERE oauth_user_id = :oauthUserId;
+        """;
     return this.jdbcClient
         .sql(sqlQuery)
         .param("oauthUserId", oauthUserId)
-        .query(User.class)
-        .optional();
+        .query(UUID.class)
+        .optional()
+        .map(UserId::of);
   }
 
   // endregion

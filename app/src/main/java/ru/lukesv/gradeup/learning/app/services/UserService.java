@@ -3,9 +3,8 @@ package ru.lukesv.gradeup.learning.app.services;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.lukesv.gradeup.learning.app.dtos.service.UserDTO;
-import ru.lukesv.gradeup.learning.app.models.User;
 import ru.lukesv.gradeup.learning.app.repositories.postgres.UserRepository;
+import ru.lukesv.shared.ids.UserId;
 
 /** Сервис для работы с пользователями. */
 @Service
@@ -23,14 +22,12 @@ public class UserService {
    * провайдера.
    *
    * @param oAuthUserId ID пользователя на стороне OAuth провайдера.
-   * @return Созданный пользователь.
+   * @return ID существующего или созданного пользователя.
    */
-  public UserDTO getOrCreateByOAuthUserId(String oAuthUserId) {
-    User user =
-        this.userRepository
-            .getByOAuthUserId(oAuthUserId)
-            .orElseGet(() -> this.userRepository.create(oAuthUserId));
-    return UserDTO.of(user);
+  public UserId getOrCreateByOAuthUserId(String oAuthUserId) {
+    return this.userRepository
+        .getByOAuthUserId(oAuthUserId)
+        .orElseGet(() -> this.userRepository.create(oAuthUserId));
   }
 
   // endregion
