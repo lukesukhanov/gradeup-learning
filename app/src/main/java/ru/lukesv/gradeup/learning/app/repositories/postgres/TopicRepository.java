@@ -30,7 +30,7 @@ public class TopicRepository {
     String sqlQuery =
         """
             SELECT id, owner_id, parent_id, title
-            FROM "user"
+            FROM topic
             WHERE owner_id = :ownerId;""";
     return this.jdbcClient
         .sql(sqlQuery)
