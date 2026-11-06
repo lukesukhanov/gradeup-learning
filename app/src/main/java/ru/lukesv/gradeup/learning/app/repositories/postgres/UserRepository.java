@@ -48,6 +48,7 @@ public class UserRepository {
     String sqlQuery =
         """
             SELECT id, oauth_user_id
+            FROM "user"
             WHERE oauth_user_id = :oAuthUserId;""";
     return this.jdbcClient
         .sql(sqlQuery)
