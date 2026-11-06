@@ -38,7 +38,7 @@ public class TopicController {
    * @return Ответ.
    */
   @GetMapping("/api/v1/me/topics")
-  ResponseEntity<?> getUserTopics(@AuthenticationPrincipal Jwt accessToken) {
+  ResponseEntity<?> getCurrentUserTopics(@AuthenticationPrincipal Jwt accessToken) {
     String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
     UserDTO currentUser = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
     List<TopicDTO> userTopics = this.topicService.getByOwnerId(UserId.of(currentUser));
