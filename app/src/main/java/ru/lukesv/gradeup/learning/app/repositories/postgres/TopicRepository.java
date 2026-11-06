@@ -2,6 +2,7 @@ package ru.lukesv.gradeup.learning.app.repositories.postgres;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -21,6 +22,30 @@ public class TopicRepository {
 
   // endregion
   // region Public
+
+  /**
+   * Создаёт топик.
+   *
+   * @param ownerId ID владельца.
+   * @param parentId ID родительского топика.
+   * @param title Название топика.
+   * @return ID созданного топика.
+   */
+  public TopicId create(UserId ownerId, @Nullable TopicId parentId, String title) {
+    TopicId createdTopicId = TopicId.of(UUID.randomUUID());
+    String sqlQuery =
+        """
+        INSERT INTO topic (id, owner_id, parent_id, title, content)
+            VALUES (:id, :ownerId, :parentId, :title, '');
+        """;
+    this.jdbcClient
+        .sql(sqlQuery)
+        .param("id", createdTopicId.getValue())
+        .param("ownerId", ownerId.getValue())
+        .param("parentId", parentId == null ? null : parentId.getValue())
+        .param("title", title);
+    return createdTopicId;
+  }
 
   /**
    * Существует ли топик?
@@ -51,7 +76,6 @@ public class TopicRepository {
                     AND parent_id = :parentId
                     AND title = :title;
             """;
-
     JdbcClient.StatementSpec statementSpec =
         this.jdbcClient.sql(sqlQuery).param("ownerId", ownerId.getValue()).param("title", title);
 

@@ -22,6 +22,18 @@ public class TopicService {
   // region Public
 
   /**
+   * Создаёт топик.
+   *
+   * @param ownerId ID владельца.
+   * @param parentId ID родительского топика.
+   * @param title Название топика.
+   * @return ID созданного топика.
+   */
+  public TopicId create(UserId ownerId, @Nullable TopicId parentId, String title) {
+    return this.topicRepository.create(ownerId, parentId, title);
+  }
+
+  /**
    * Существует ли топик?
    *
    * @param ownerId ID владельца.
