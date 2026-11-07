@@ -25,6 +25,28 @@ public class TopicRepository {
   // region Public
 
   /**
+   * Есть ли у топика дочерние топики?
+   *
+   * @param topicId ID топика.
+   * @return Есть ли у топика дочерние топики?
+   */
+  public boolean childExists(TopicId topicId) {
+    String sqlQuery =
+        """
+        SELECT EXISTS (
+            SELECT 1
+            FROM topic
+            WHERE parent_id = :parentId
+        );
+        """;
+    return this.jdbcClient
+        .sql(sqlQuery)
+        .param("parentId", topicId.getValue())
+        .query(Boolean.class)
+        .single();
+  }
+
+  /**
    * Создаёт топик.
    *
    * @param ownerId ID владельца.

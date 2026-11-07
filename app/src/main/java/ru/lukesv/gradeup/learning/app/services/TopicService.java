@@ -22,6 +22,16 @@ public class TopicService {
   // region Public
 
   /**
+   * Есть ли у топика дочерние топики?
+   *
+   * @param topicId ID топика.
+   * @return Есть ли у топика дочерние топики?
+   */
+  public boolean childExists(TopicId topicId) {
+    return this.topicRepository.childExists(topicId);
+  }
+
+  /**
    * Создаёт топик.
    *
    * @param ownerId ID владельца.
