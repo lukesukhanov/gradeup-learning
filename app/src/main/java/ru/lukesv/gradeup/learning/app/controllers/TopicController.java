@@ -3,6 +3,7 @@ package ru.lukesv.gradeup.learning.app.controllers;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -10,11 +11,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import ru.lukesv.gradeup.learning.app.dtos.request.CreateTopicRequestDTO;
+import ru.lukesv.gradeup.learning.app.dtos.request.DeleteTopicRequestDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.CreateTopicResponseDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.GetUserTopicsResponseDTO;
 import ru.lukesv.gradeup.learning.app.dtos.service.TopicDTO;
@@ -22,6 +26,7 @@ import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.gradeup.learning.app.services.TopicService;
 import ru.lukesv.gradeup.learning.app.services.UserService;
 import ru.lukesv.gradeup.learning.app.validators.CreateTopicRequestValidator;
+import ru.lukesv.gradeup.learning.app.validators.DeleteTopicRequestValidator;
 import ru.lukesv.shared.ids.UserId;
 
 /** Контроллер для работы с топиками. */
@@ -32,6 +37,8 @@ public class TopicController {
   // region Dependencies
 
   private final CreateTopicRequestValidator createTopicRequestValidator;
+
+  private final DeleteTopicRequestValidator deleteTopicRequestValidator;
 
   private final TopicService topicService;
 
@@ -60,6 +67,26 @@ public class TopicController {
             currentUserId, validationResult.getParentId(), validationResult.getNormalizedTitle());
     CreateTopicResponseDTO responseBody = CreateTopicResponseDTO.of(createdTopicId);
     return ResponseEntity.status(HttpStatus.CREATED).body(responseBody);
+  }
+
+  /**
+   * Удаляет топик.
+   *
+   * @param accessToken Access токен.
+   * @param topicId ID топика, который надо удалить.
+   * @param requestBody Тело запроса.
+   * @return Ответ.
+   */
+  @DeleteMapping("/api/v1/topics/{topicId}")
+  ResponseEntity<?> deleteTopic(
+      @AuthenticationPrincipal Jwt accessToken,
+      @PathVariable UUID topicId,
+      @Valid @RequestBody DeleteTopicRequestDTO requestBody) {
+    String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
+    UserId currentUserId = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
+    this.deleteTopicRequestValidator.validate(currentUserId, TopicId.of(topicId));
+    this.topicService.delete(currentUserId, TopicId.of(topicId), requestBody.getVersion());
+    return ResponseEntity.noContent().build();
   }
 
   /**
