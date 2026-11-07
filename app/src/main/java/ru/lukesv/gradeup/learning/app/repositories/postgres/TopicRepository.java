@@ -65,7 +65,8 @@ public class TopicRepository {
                 WHERE
                     owner_id = :ownerId
                     AND parent_id IS NULL
-                    AND title = :title;
+                    AND title = :title
+            );
             """
             : """
             SELECT EXISTS (
@@ -74,7 +75,8 @@ public class TopicRepository {
                 WHERE
                     owner_id = :ownerId
                     AND parent_id = :parentId
-                    AND title = :title;
+                    AND title = :title
+            );
             """;
     JdbcClient.StatementSpec statementSpec =
         this.jdbcClient.sql(sqlQuery).param("ownerId", ownerId.getValue()).param("title", title);
