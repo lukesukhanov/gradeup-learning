@@ -1,11 +1,13 @@
 package ru.lukesv.gradeup.learning.app.validations;
 
+import java.util.Map;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import ru.lukesv.gradeup.learning.app.codes.error.GradeupLearningServiceErrors;
+import ru.lukesv.gradeup.learning.app.constants.GradeupLearningServiceErrorDataKeys;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.gradeup.learning.app.services.TopicService;
 import ru.lukesv.shared.ids.UserId;
@@ -23,15 +25,33 @@ public class TopicValidations {
   // region Public
 
   /**
+   * Проверяет, что топик существует.
+   *
+   * @param ownerId ID владельца.
+   * @param topicId ID топика.
+   * @throws ServiceException В случае ошибки валидации.
+   */
+  public void requireExists(UserId ownerId, TopicId topicId) {
+    boolean topicExists = this.topicService.exists(ownerId, topicId);
+
+    if (!topicExists) {
+      throw new ServiceException(
+          HttpStatus.NOT_FOUND,
+          GradeupLearningServiceErrors.TOPIC_NOT_FOUND,
+          Map.of(GradeupLearningServiceErrorDataKeys.TOPIC_ID, topicId));
+    }
+  }
+
+  /**
    * Проверяет, что название топика уникально среди детей указанного родительского топика.
    *
-   * @param userId ID пользователя.
+   * @param ownerId ID владельца.
    * @param parentTopicId ID родительского топика.
    * @param title Название топика.
    * @throws ServiceException В случае ошибки валидации.
    */
-  public void requireUniqueTitle(UserId userId, @Nullable TopicId parentTopicId, String title) {
-    boolean titleIsNotUnique = this.topicService.exists(userId, parentTopicId, title);
+  public void requireUniqueTitle(UserId ownerId, @Nullable TopicId parentTopicId, String title) {
+    boolean titleIsNotUnique = this.topicService.exists(ownerId, parentTopicId, title);
 
     if (titleIsNotUnique) {
       throw new ServiceException(
