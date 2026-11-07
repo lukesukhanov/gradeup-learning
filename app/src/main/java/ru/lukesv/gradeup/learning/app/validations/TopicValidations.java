@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import ru.lukesv.gradeup.learning.app.codes.error.GradeupLearningServiceErrors;
 import ru.lukesv.gradeup.learning.app.constants.GradeupLearningServiceErrorDataKeys;
+import ru.lukesv.gradeup.learning.app.dtos.service.TopicDTO;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.gradeup.learning.app.services.TopicService;
 import ru.lukesv.shared.ids.UserId;
@@ -40,6 +41,23 @@ public class TopicValidations {
           GradeupLearningServiceErrors.TOPIC_NOT_FOUND,
           Map.of(GradeupLearningServiceErrorDataKeys.TOPIC_ID, topicId));
     }
+  }
+
+  /**
+   * Проверяет, что топик существует и возвращает его.
+   *
+   * @param ownerId ID владельца.
+   * @param topicId ID топика.
+   * @throws ServiceException В случае ошибки валидации.
+   */
+  public TopicDTO requireExistsAndGet(UserId ownerId, TopicId topicId) {
+    return this.topicService
+        .get(ownerId, topicId)
+        .orElseThrow(() ->
+            new ServiceException(
+                HttpStatus.NOT_FOUND,
+                GradeupLearningServiceErrors.TOPIC_NOT_FOUND,
+                Map.of(GradeupLearningServiceErrorDataKeys.TOPIC_ID, topicId)));
   }
 
   /**
