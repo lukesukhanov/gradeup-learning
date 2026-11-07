@@ -27,6 +27,7 @@ public class CreateTopicRequestValidator {
    * Валидирует запрос на создание топика.
    *
    * <ul>
+   *   <li>Родительский топик существует.
    *   <li>Название топика уникально среди детей указанного родительского топика.
    * </ul>
    *
@@ -39,6 +40,11 @@ public class CreateTopicRequestValidator {
     String normalizedTitle = requestBody.getTitle().trim();
     TopicId parentId =
         requestBody.getParentId() == null ? null : TopicId.of(requestBody.getParentId());
+
+    if (parentId != null) {
+      this.topicValidations.requireExists(currentUserId, parentId);
+    }
+
     this.topicValidations.requireUniqueTitle(currentUserId, parentId, normalizedTitle);
     return Result.of(parentId, normalizedTitle);
   }
