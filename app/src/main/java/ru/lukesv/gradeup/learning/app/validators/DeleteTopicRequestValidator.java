@@ -24,6 +24,7 @@ public class DeleteTopicRequestValidator {
    *
    * <ul>
    *   <li>Топик существует.
+   *   <li>У топика нет дочернего топика.
    * </ul>
    *
    * @param currentUserId ID текущего пользователя.
@@ -32,6 +33,7 @@ public class DeleteTopicRequestValidator {
    */
   public void validate(UserId currentUserId, TopicId topicId) {
     this.topicValidations.requireExists(currentUserId, topicId);
+    this.topicValidations.requireNoChildTopic(topicId);
   }
 
   // endregion
