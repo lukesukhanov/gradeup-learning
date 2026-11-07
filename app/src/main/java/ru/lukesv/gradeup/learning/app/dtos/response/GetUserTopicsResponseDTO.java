@@ -7,9 +7,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
-import ru.lukesv.gradeup.learning.app.dtos.service.TopicDTO;
+import ru.lukesv.gradeup.learning.app.dtos.service.ShortTopicDTO;
 import ru.lukesv.gradeup.learning.app.ids.WithTopicId;
-import ru.lukesv.gradeup.learning.app.models.Topic;
 
 /** Тело ответа для получения топиков, принадлежащих указанному пользователю. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -24,7 +23,7 @@ public final class GetUserTopicsResponseDTO {
   // endregion
   // region Factories
 
-  public static GetUserTopicsResponseDTO of(List<TopicDTO> topics) {
+  public static GetUserTopicsResponseDTO of(List<ShortTopicDTO> topics) {
     return GetUserTopicsResponseDTO.builder()
         .topics(topics.stream().map(Topic::of).toList())
         .build();
@@ -63,7 +62,7 @@ public final class GetUserTopicsResponseDTO {
     // endregion
     // region Factories
 
-    public static Topic of(TopicDTO topic) {
+    public static Topic of(ShortTopicDTO topic) {
       return Topic.builder()
           .id(topic.getId())
           .parentId(topic.getParentId())
