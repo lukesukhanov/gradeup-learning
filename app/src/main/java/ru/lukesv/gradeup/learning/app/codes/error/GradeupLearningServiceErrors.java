@@ -13,7 +13,10 @@ public enum GradeupLearningServiceErrors implements ServiceError {
   // region 003.0000 Topic
 
   /** Топик с указанным названием уже существует. */
-  NOT_UNIQUE_TOPIC_TITLE("003.0001", "topic.notUniqueTitle");
+  NOT_UNIQUE_TOPIC_TITLE("003.0001", "topic.notUniqueTitle"),
+
+  /** Топик не найден. */
+  TOPIC_NOT_FOUND("003.0002", "topic.notFound");
 
   // endregion
   // endregion
