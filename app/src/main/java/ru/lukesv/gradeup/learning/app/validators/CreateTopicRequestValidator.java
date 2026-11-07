@@ -1,7 +1,6 @@
 package ru.lukesv.gradeup.learning.app.validators;
 
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -54,7 +53,6 @@ public class CreateTopicRequestValidator {
 
   /** Результат валидации запроса на создание топика. */
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  @Builder(access = AccessLevel.PRIVATE)
   @Getter
   public static final class Result {
     // region Fields
@@ -69,7 +67,7 @@ public class CreateTopicRequestValidator {
     // region Factories
 
     private static Result of(@Nullable TopicId parentId, String normalizedTitle) {
-      return Result.builder().parentId(parentId).normalizedTitle(normalizedTitle).build();
+      return new Result(parentId, normalizedTitle);
     }
 
     // endregion

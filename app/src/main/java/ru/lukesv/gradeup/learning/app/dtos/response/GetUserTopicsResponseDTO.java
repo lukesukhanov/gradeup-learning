@@ -3,7 +3,6 @@ package ru.lukesv.gradeup.learning.app.dtos.response;
 import java.util.List;
 import java.util.UUID;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -12,7 +11,6 @@ import ru.lukesv.gradeup.learning.app.ids.WithTopicId;
 
 /** Тело ответа для получения топиков, принадлежащих указанному пользователю. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-@Builder(access = AccessLevel.PRIVATE)
 @Getter
 public final class GetUserTopicsResponseDTO {
   // region Fields
@@ -24,9 +22,7 @@ public final class GetUserTopicsResponseDTO {
   // region Factories
 
   public static GetUserTopicsResponseDTO of(List<ShortTopicDTO> topics) {
-    return GetUserTopicsResponseDTO.builder()
-        .topics(topics.stream().map(Topic::of).toList())
-        .build();
+    return new GetUserTopicsResponseDTO(topics.stream().map(Topic::of).toList());
   }
 
   // endregion
@@ -34,7 +30,6 @@ public final class GetUserTopicsResponseDTO {
 
   /** Топик. */
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-  @Builder(access = AccessLevel.PRIVATE)
   @Getter
   public static class Topic implements WithTopicId {
     // region Fields
@@ -63,12 +58,7 @@ public final class GetUserTopicsResponseDTO {
     // region Factories
 
     public static Topic of(ShortTopicDTO topic) {
-      return Topic.builder()
-          .id(topic.getId())
-          .parentId(topic.getParentId())
-          .title(topic.getTitle())
-          .cardsCount(0)
-          .build();
+      return new Topic(topic.getId(), topic.getParentId(), topic.getTitle(), 0);
     }
 
     // endregion
