@@ -1,10 +1,12 @@
 package ru.lukesv.gradeup.learning.app.services;
 
 import java.util.List;
+import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
+import ru.lukesv.gradeup.learning.app.dtos.service.ShortTopicDTO;
 import ru.lukesv.gradeup.learning.app.dtos.service.TopicDTO;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.gradeup.learning.app.repositories.postgres.TopicRepository;
@@ -83,8 +85,19 @@ public class TopicService {
    * @param ownerId ID владельца.
    * @return Топики, принадлежащие указанному пользователю.
    */
-  public List<TopicDTO> getByOwnerId(UserId ownerId) {
-    return this.topicRepository.getByOwnerId(ownerId).stream().map(TopicDTO::of).toList();
+  public List<ShortTopicDTO> get(UserId ownerId) {
+    return this.topicRepository.get(ownerId).stream().map(ShortTopicDTO::of).toList();
+  }
+
+  /**
+   * Возвращает топик по ID.
+   *
+   * @param ownerId ID владельца.
+   * @param topicId ID топика.
+   * @return Топик.
+   */
+  public Optional<TopicDTO> get(UserId ownerId, TopicId topicId) {
+    return this.topicRepository.get(ownerId, topicId).map(TopicDTO::of);
   }
 
   // endregion
