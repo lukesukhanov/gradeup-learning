@@ -20,13 +20,15 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.lukesv.gradeup.learning.app.dtos.request.CreateTopicRequestDTO;
 import ru.lukesv.gradeup.learning.app.dtos.request.DeleteTopicRequestDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.CreateTopicResponseDTO;
+import ru.lukesv.gradeup.learning.app.dtos.response.GetTopicResponseDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.GetUserTopicsResponseDTO;
-import ru.lukesv.gradeup.learning.app.dtos.service.TopicDTO;
+import ru.lukesv.gradeup.learning.app.dtos.service.ShortTopicDTO;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.gradeup.learning.app.services.TopicService;
 import ru.lukesv.gradeup.learning.app.services.UserService;
 import ru.lukesv.gradeup.learning.app.validators.CreateTopicRequestValidator;
 import ru.lukesv.gradeup.learning.app.validators.DeleteTopicRequestValidator;
+import ru.lukesv.gradeup.learning.app.validators.GetTopicRequestValidator;
 import ru.lukesv.shared.ids.UserId;
 
 /** Контроллер для работы с топиками. */
@@ -39,6 +41,8 @@ public class TopicController {
   private final CreateTopicRequestValidator createTopicRequestValidator;
 
   private final DeleteTopicRequestValidator deleteTopicRequestValidator;
+
+  private final GetTopicRequestValidator getTopicRequestValidator;
 
   private final TopicService topicService;
 
@@ -99,8 +103,25 @@ public class TopicController {
   ResponseEntity<?> getCurrentUserTopics(@AuthenticationPrincipal Jwt accessToken) {
     String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
     UserId currentUserId = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
-    List<TopicDTO> userTopics = this.topicService.getByOwnerId(currentUserId);
+    List<ShortTopicDTO> userTopics = this.topicService.get(currentUserId);
     GetUserTopicsResponseDTO responseBody = GetUserTopicsResponseDTO.of(userTopics);
+    return ResponseEntity.ok(responseBody);
+  }
+
+  /**
+   * Возвращает топик.
+   *
+   * @param accessToken Access токен.
+   * @param topicId ID топика.
+   * @return Ответ.
+   */
+  @GetMapping("/api/v1/topics/{topicId}")
+  ResponseEntity<?> getTopic(@AuthenticationPrincipal Jwt accessToken, @PathVariable UUID topicId) {
+    String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
+    UserId currentUserId = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
+    GetTopicRequestValidator.Result validationResult =
+        this.getTopicRequestValidator.validate(currentUserId, TopicId.of(topicId));
+    GetTopicResponseDTO responseBody = GetTopicResponseDTO.of(validationResult.getTopic());
     return ResponseEntity.ok(responseBody);
   }
 
