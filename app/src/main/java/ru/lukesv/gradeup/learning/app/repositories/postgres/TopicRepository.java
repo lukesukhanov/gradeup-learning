@@ -43,7 +43,8 @@ public class TopicRepository {
         .param("id", createdTopicId.getValue())
         .param("ownerId", ownerId.getValue())
         .param("parentId", parentId == null ? null : parentId.getValue())
-        .param("title", title);
+        .param("title", title)
+        .update();
     return createdTopicId;
   }
 
