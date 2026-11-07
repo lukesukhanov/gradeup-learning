@@ -59,7 +59,7 @@ public class TopicController {
    * @return Ответ.
    */
   @PostMapping("/api/v1/topics")
-  ResponseEntity<?> createTopic(
+  ResponseEntity<CreateTopicResponseDTO> createTopic(
       @AuthenticationPrincipal Jwt accessToken,
       @Valid @RequestBody CreateTopicRequestDTO requestBody) {
     String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
@@ -100,7 +100,8 @@ public class TopicController {
    * @return Ответ.
    */
   @GetMapping("/api/v1/me/topics")
-  ResponseEntity<?> getCurrentUserTopics(@AuthenticationPrincipal Jwt accessToken) {
+  ResponseEntity<GetUserTopicsResponseDTO> getCurrentUserTopics(
+      @AuthenticationPrincipal Jwt accessToken) {
     String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
     UserId currentUserId = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
     List<ShortTopicDTO> userTopics = this.topicService.get(currentUserId);
@@ -116,7 +117,8 @@ public class TopicController {
    * @return Ответ.
    */
   @GetMapping("/api/v1/topics/{topicId}")
-  ResponseEntity<?> getTopic(@AuthenticationPrincipal Jwt accessToken, @PathVariable UUID topicId) {
+  ResponseEntity<GetTopicResponseDTO> getTopic(
+      @AuthenticationPrincipal Jwt accessToken, @PathVariable UUID topicId) {
     String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
     UserId currentUserId = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
     GetTopicRequestValidator.Result validationResult =
