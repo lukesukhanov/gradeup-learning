@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import ru.lukesv.gradeup.learning.app.ids.WithTopicId;
-import ru.lukesv.gradeup.learning.app.models.Topic;
+import ru.lukesv.gradeup.learning.app.models.ShortTopic;
 
 /** Топик. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -36,7 +36,7 @@ public class TopicDTO implements WithTopicId {
   // endregion
   // region Factories
 
-  public static TopicDTO of(Topic topic) {
+  public static TopicDTO of(ShortTopic topic) {
     return TopicDTO.builder()
         .id(topic.getId())
         .parentId(topic.getParentId())

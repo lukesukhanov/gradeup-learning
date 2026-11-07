@@ -1,33 +1,27 @@
 package ru.lukesv.gradeup.learning.app.models;
 
 import java.util.UUID;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
-import ru.lukesv.gradeup.learning.app.ids.WithTopicId;
 
 /** Топик. */
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
-public class Topic implements WithTopicId {
+public class Topic extends ShortTopic {
   // region Fields
 
-  /** ID. */
-  private final UUID id;
+  /** Содержимое топика. */
+  private final String content;
 
-  /** ID родительского топика. */
-  private final @Nullable UUID parentId;
-
-  /** Название топика. */
-  private final String title;
+  /** Версия данных. */
+  private final long version;
 
   // endregion
-  // region Public
+  // region Constructors
 
-  @Override
-  public UUID getTopicId() {
-    return this.id;
+  private Topic(UUID id, @Nullable UUID parentId, String title, String content, long version) {
+    super(id, parentId, title);
+    this.content = content;
+    this.version = version;
   }
 
   // endregion

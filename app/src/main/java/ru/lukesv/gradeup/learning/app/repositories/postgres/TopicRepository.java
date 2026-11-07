@@ -2,6 +2,7 @@ package ru.lukesv.gradeup.learning.app.repositories.postgres;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
+import ru.lukesv.gradeup.learning.app.models.ShortTopic;
 import ru.lukesv.gradeup.learning.app.models.Topic;
 import ru.lukesv.shared.ids.UserId;
 import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
@@ -170,21 +172,45 @@ public class TopicRepository {
    * @param ownerId ID владельца.
    * @return Топики, принадлежащие указанному пользователю.
    */
-  public List<Topic> getByOwnerId(UserId ownerId) {
+  public List<ShortTopic> get(UserId ownerId) {
     String sqlQuery =
         """
-        SELECT id, owner_id, parent_id, title
+        SELECT id, parent_id, title
         FROM topic
         WHERE owner_id = :ownerId;
         """;
     return this.jdbcClient
         .sql(sqlQuery)
         .param("ownerId", ownerId.getValue())
-        .query(Topic.class)
+        .query(ShortTopic.class)
         .list()
         .stream()
         .filter(Objects::nonNull)
         .toList();
+  }
+
+  /**
+   * Возвращает топик по ID.
+   *
+   * @param ownerId ID владельца.
+   * @param topicId ID топика.
+   * @return Топик.
+   */
+  public Optional<Topic> get(UserId ownerId, TopicId topicId) {
+    String sqlQuery =
+        """
+        SELECT id, parent_id, title, content, version
+        FROM topic
+        WHERE
+            id = :id
+            AND owner_id = :ownerId;
+        """;
+    return this.jdbcClient
+        .sql(sqlQuery)
+        .param("id", topicId.getValue())
+        .param("ownerId", ownerId.getValue())
+        .query(Topic.class)
+        .optional();
   }
 
   // endregion
