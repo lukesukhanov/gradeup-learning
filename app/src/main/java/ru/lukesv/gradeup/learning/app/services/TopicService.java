@@ -37,6 +37,17 @@ public class TopicService {
    * Существует ли топик?
    *
    * @param ownerId ID владельца.
+   * @param topicId ID топика.
+   * @return Существует ли топик?
+   */
+  public boolean exists(UserId ownerId, TopicId topicId) {
+    return this.topicRepository.exists(ownerId, topicId);
+  }
+
+  /**
+   * Существует ли топик?
+   *
+   * @param ownerId ID владельца.
    * @param parentId ID родительского топика.
    * @param title Название топика.
    * @return Существует ли топик?

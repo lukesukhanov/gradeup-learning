@@ -52,6 +52,32 @@ public class TopicRepository {
    * Существует ли топик?
    *
    * @param ownerId ID владельца.
+   * @param topicId ID топика.
+   * @return Существует ли топик?
+   */
+  public boolean exists(UserId ownerId, TopicId topicId) {
+    String sqlQuery =
+        """
+        SELECT EXISTS (
+            SELECT 1
+            FROM topic
+            WHERE
+                id = :id
+                AND owner_id = :ownerId
+        );
+        """;
+    return this.jdbcClient
+        .sql(sqlQuery)
+        .param("id", topicId.getValue())
+        .param("ownerId", ownerId.getValue())
+        .query(Boolean.class)
+        .single();
+  }
+
+  /**
+   * Существует ли топик?
+   *
+   * @param ownerId ID владельца.
    * @param parentId ID родительского топика.
    * @param title Название топика.
    * @return Существует ли топик?
