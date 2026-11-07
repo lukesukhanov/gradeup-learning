@@ -27,8 +27,8 @@ public class TopicService {
    * @param topicId ID топика.
    * @return Есть ли у топика дочерние топики?
    */
-  public boolean childExists(TopicId topicId) {
-    return this.topicRepository.childExists(topicId);
+  public boolean childTopicExists(TopicId topicId) {
+    return this.topicRepository.childTopicExists(topicId);
   }
 
   /**

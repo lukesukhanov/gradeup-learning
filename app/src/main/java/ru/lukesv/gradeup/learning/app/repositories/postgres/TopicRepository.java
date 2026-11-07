@@ -30,7 +30,7 @@ public class TopicRepository {
    * @param topicId ID топика.
    * @return Есть ли у топика дочерние топики?
    */
-  public boolean childExists(TopicId topicId) {
+  public boolean childTopicExists(TopicId topicId) {
     String sqlQuery =
         """
         SELECT EXISTS (
