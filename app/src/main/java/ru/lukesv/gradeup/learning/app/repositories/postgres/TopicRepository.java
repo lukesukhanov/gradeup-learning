@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.gradeup.learning.app.models.Topic;
 import ru.lukesv.shared.ids.UserId;
+import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
 
 /** Репозиторий для работы с топиками. */
 @Repository
@@ -46,6 +47,32 @@ public class TopicRepository {
         .param("title", title)
         .update();
     return createdTopicId;
+  }
+
+  /**
+   * Удаляет топик.
+   *
+   * @param ownerId ID владельца.
+   * @param topicId ID топика.
+   * @param version Версия данных.
+   * @return Число изменённых записей.
+   */
+  @OptimisticLock
+  public int delete(UserId ownerId, TopicId topicId, long version) {
+    String sqlQuery =
+        """
+        DELETE FROM topic
+        WHERE
+            id = :id
+            AND owner_id = :ownerId
+            AND version = :version;
+        """;
+    return this.jdbcClient
+        .sql(sqlQuery)
+        .param("id", topicId.getValue())
+        .param("ownerId", ownerId.getValue())
+        .param("version", version)
+        .update();
   }
 
   /**

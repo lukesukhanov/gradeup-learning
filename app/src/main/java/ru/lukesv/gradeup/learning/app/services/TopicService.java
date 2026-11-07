@@ -34,6 +34,17 @@ public class TopicService {
   }
 
   /**
+   * Удаляет топик.
+   *
+   * @param ownerId ID владельца.
+   * @param topicId ID топика.
+   * @param version Версия данных.
+   */
+  public void delete(UserId ownerId, TopicId topicId, long version) {
+    this.topicRepository.delete(ownerId, topicId, version);
+  }
+
+  /**
    * Существует ли топик?
    *
    * @param ownerId ID владельца.
