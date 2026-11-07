@@ -14,6 +14,9 @@ CREATE TABLE topic (
     UNIQUE NULLS NOT DISTINCT (owner_id, parent_id, title)
 );
 
+CREATE INDEX ON topic (parent_id)
+    WHERE parent_id IS NOT NULL;
+
 COMMENT ON TABLE topic
     IS 'Топик';
 
