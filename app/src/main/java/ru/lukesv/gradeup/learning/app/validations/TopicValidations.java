@@ -43,6 +43,21 @@ public class TopicValidations {
   }
 
   /**
+   * Проверяет, что у топика нет дочернего топика.
+   *
+   * @param topicId ID топика.
+   * @throws ServiceException В случае ошибки валидации.
+   */
+  public void requireNoChildTopic(TopicId topicId) {
+    boolean childTopicExists = this.topicService.childTopicExists(topicId);
+
+    if (childTopicExists) {
+      throw new ServiceException(
+          HttpStatus.CONFLICT, GradeupLearningServiceErrors.CHILD_TOPIC_EXISTS);
+    }
+  }
+
+  /**
    * Проверяет, что название топика уникально среди детей указанного родительского топика.
    *
    * @param ownerId ID владельца.
