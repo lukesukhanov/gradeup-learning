@@ -1,6 +1,9 @@
 package ru.lukesv.gradeup.learning.app.services;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -98,6 +101,36 @@ public class TopicService {
    */
   public Optional<TopicDTO> get(UserId ownerId, TopicId topicId) {
     return this.topicRepository.get(ownerId, topicId).map(TopicDTO::of);
+  }
+
+  /**
+   * Обновляет топик.
+   *
+   * @param topic Топик.
+   * @param updatedTitle Обновлённое название топика.
+   * @param updatedContent Обновлённое содержимое топика.
+   * @param version Версия данных.
+   */
+  public void patch(
+      TopicDTO topic,
+      @Nullable String updatedTitle,
+      @Nullable String updatedContent,
+      long version) {
+    Map<String, Object> fieldsToUpdate = new HashMap<>();
+
+    if (updatedTitle != null && !updatedTitle.equals(topic.getTitle())) {
+      fieldsToUpdate.put("title", updatedTitle);
+    }
+
+    if (updatedContent != null && !updatedContent.equals(topic.getContent())) {
+      fieldsToUpdate.put("content", updatedContent);
+    }
+
+    fieldsToUpdate = Collections.unmodifiableMap(fieldsToUpdate);
+
+    if (!fieldsToUpdate.isEmpty()) {
+      this.topicRepository.patch(TopicId.of(topic), fieldsToUpdate, version);
+    }
   }
 
   // endregion

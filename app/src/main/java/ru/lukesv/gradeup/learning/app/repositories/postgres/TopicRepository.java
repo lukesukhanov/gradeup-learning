@@ -1,6 +1,7 @@
 package ru.lukesv.gradeup.learning.app.repositories.postgres;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,6 +15,7 @@ import ru.lukesv.gradeup.learning.app.models.ShortTopic;
 import ru.lukesv.gradeup.learning.app.models.Topic;
 import ru.lukesv.shared.ids.UserId;
 import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
+import ru.lukesv.shared.utils.SqlUtils;
 
 /** Репозиторий для работы с топиками. */
 @Repository
@@ -211,6 +213,36 @@ public class TopicRepository {
         .param("ownerId", ownerId.getValue())
         .query(Topic.class)
         .optional();
+  }
+
+  /**
+   * Обновляет топик.
+   *
+   * @param topicId ID топика.
+   * @param fieldsToUpdate Поля, которые надо обновить.
+   * @param version Версия данных.
+   * @return Число изменённых записей.
+   */
+  @OptimisticLock
+  public int patch(TopicId topicId, Map<String, Object> fieldsToUpdate, long version) {
+    String fieldsToUpdateString = SqlUtils.prepareFieldsToUpdate(fieldsToUpdate.keySet());
+    String sqlQuery =
+        """
+            UPDATE topic
+            SET %s
+            WHERE
+                id = :id
+                AND version = :version
+        """
+            .formatted(fieldsToUpdateString);
+    JdbcClient.StatementSpec statementSpec =
+        this.jdbcClient.sql(sqlQuery).param("id", topicId.getValue()).param("version", version);
+
+    for (String fieldToUpdate : fieldsToUpdate.keySet()) {
+      statementSpec = statementSpec.param(fieldToUpdate, fieldsToUpdate.get(fieldToUpdate));
+    }
+
+    return statementSpec.update();
   }
 
   // endregion
