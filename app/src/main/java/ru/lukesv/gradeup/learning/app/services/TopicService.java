@@ -110,8 +110,9 @@ public class TopicService {
    * @param updatedTitle Обновлённое название топика.
    * @param updatedContent Обновлённое содержимое топика.
    * @param version Версия данных.
+   * @return Был ли топик обновлён?
    */
-  public void patch(
+  public boolean patch(
       TopicDTO topic,
       @Nullable String updatedTitle,
       @Nullable String updatedContent,
@@ -131,6 +132,8 @@ public class TopicService {
     if (!fieldsToUpdate.isEmpty()) {
       this.topicRepository.patch(TopicId.of(topic), fieldsToUpdate, version);
     }
+
+    return !fieldsToUpdate.isEmpty();
   }
 
   // endregion
