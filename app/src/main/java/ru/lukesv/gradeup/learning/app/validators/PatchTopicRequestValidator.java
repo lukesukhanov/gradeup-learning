@@ -48,9 +48,7 @@ public class PatchTopicRequestValidator {
         requestBody.getTitle() == null
             ? null
             : this.requireCorrectTitle(currentUserId, topic, requestBody.getTitle());
-    String normalizedContent =
-        requestBody.getContent() == null ? null : requestBody.getContent().trim();
-    return Result.of(topic, normalizedTitle, normalizedContent);
+    return Result.of(topic, normalizedTitle);
   }
 
   // endregion
@@ -94,18 +92,14 @@ public class PatchTopicRequestValidator {
     /** Топик. */
     private final TopicDTO topic;
 
-    /** Обновлённое название топика. */
-    private final @Nullable String updatedTitle;
-
-    /** Обновлённое содержимое топика. */
-    private final @Nullable String updatedContent;
+    /** Нормализованное обновлённое название топика. */
+    private final @Nullable String normalizedUpdatedTitle;
 
     // endregion
     // region Factories
 
-    private static Result of(
-        TopicDTO topic, @Nullable String updatedTitle, @Nullable String updatedContent) {
-      return new Result(topic, updatedTitle, updatedContent);
+    private static Result of(TopicDTO topic, @Nullable String updatedTitle) {
+      return new Result(topic, updatedTitle);
     }
 
     // endregion

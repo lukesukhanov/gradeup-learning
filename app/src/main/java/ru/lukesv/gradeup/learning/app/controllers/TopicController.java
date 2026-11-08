@@ -153,8 +153,8 @@ public class TopicController {
     boolean topicUpdated =
         this.topicService.patch(
             validationResult.getTopic(),
-            validationResult.getUpdatedTitle(),
-            validationResult.getUpdatedContent(),
+            validationResult.getNormalizedUpdatedTitle(),
+            requestBody.getContent(),
             requestBody.getVersion());
     PatchTopicResponseDTO responseBody =
         PatchTopicResponseDTO.of(
