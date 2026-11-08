@@ -24,6 +24,7 @@ import ru.lukesv.gradeup.learning.app.dtos.request.PatchTopicRequestDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.CreateTopicResponseDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.GetTopicResponseDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.GetUserTopicsResponseDTO;
+import ru.lukesv.gradeup.learning.app.dtos.response.PatchTopicResponseDTO;
 import ru.lukesv.gradeup.learning.app.dtos.service.ShortTopicDTO;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.gradeup.learning.app.services.TopicService;
@@ -141,7 +142,7 @@ public class TopicController {
    * @return Ответ.
    */
   @PatchMapping("/api/v1/topics/{topicId}")
-  ResponseEntity<?> patchTopic(
+  ResponseEntity<PatchTopicResponseDTO> patchTopic(
       @AuthenticationPrincipal Jwt accessToken,
       @PathVariable UUID topicId,
       @Valid @RequestBody PatchTopicRequestDTO requestBody) {
@@ -149,12 +150,16 @@ public class TopicController {
     UserId currentUserId = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
     PatchTopicRequestValidator.Result validationResult =
         this.patchTopicRequestValidator.validate(currentUserId, TopicId.of(topicId), requestBody);
-    this.topicService.patch(
-        validationResult.getTopic(),
-        validationResult.getUpdatedTitle(),
-        validationResult.getUpdatedContent(),
-        requestBody.getVersion());
-    return ResponseEntity.noContent().build();
+    boolean topicUpdated =
+        this.topicService.patch(
+            validationResult.getTopic(),
+            validationResult.getUpdatedTitle(),
+            validationResult.getUpdatedContent(),
+            requestBody.getVersion());
+    PatchTopicResponseDTO responseBody =
+        PatchTopicResponseDTO.of(
+            topicUpdated ? requestBody.getVersion() + 1L : requestBody.getVersion());
+    return ResponseEntity.ok(responseBody);
   }
 
   // endregion
