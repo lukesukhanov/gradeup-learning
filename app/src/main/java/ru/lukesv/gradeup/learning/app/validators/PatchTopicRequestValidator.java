@@ -44,11 +44,10 @@ public class PatchTopicRequestValidator {
   public Result validate(UserId currentUserId, TopicId topicId, PatchTopicRequestDTO requestBody) {
     TopicDTO topic = this.topicValidations.requireExistsAndGet(currentUserId, topicId);
     this.serviceValidations.requireNotOutdatedVersion(topic.getVersion(), requestBody.getVersion());
-    TopicId parentTopicId = topic.getParentId() == null ? null : TopicId.of(topic.getParentId());
     String normalizedTitle =
         requestBody.getTitle() == null
             ? null
-            : this.requireCorrectTitle(currentUserId, parentTopicId, requestBody.getTitle());
+            : this.requireCorrectTitle(currentUserId, topic, requestBody.getTitle());
     String normalizedContent =
         requestBody.getContent() == null ? null : requestBody.getContent().trim();
     return Result.of(topic, normalizedTitle, normalizedContent);
@@ -66,16 +65,20 @@ public class PatchTopicRequestValidator {
    * </ul>
    *
    * @param currentUserId ID текущего пользователя.
-   * @param parentTopicId ID родительского топика.
+   * @param topic Топик.
    * @param title Название топика.
    * @return Нормализованное название топика.
    * @throws ServiceException В случае ошибки валидации.
    */
-  private String requireCorrectTitle(
-      UserId currentUserId, @Nullable TopicId parentTopicId, String title) {
+  private String requireCorrectTitle(UserId currentUserId, TopicDTO topic, String title) {
     this.serviceValidations.requireNotBlankRequestParam("title", title);
     String normalizedTitle = title.trim();
-    this.topicValidations.requireUniqueTitle(currentUserId, parentTopicId, normalizedTitle);
+
+    if (!normalizedTitle.equals(topic.getTitle())) {
+      TopicId parentTopicId = topic.getParentId() == null ? null : TopicId.of(topic.getParentId());
+      this.topicValidations.requireUniqueTitle(currentUserId, parentTopicId, normalizedTitle);
+    }
+
     return normalizedTitle;
   }
 
