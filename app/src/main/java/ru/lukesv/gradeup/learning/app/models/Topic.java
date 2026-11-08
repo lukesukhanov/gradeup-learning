@@ -18,6 +18,7 @@ public class Topic extends ShortTopic {
   // endregion
   // region Constructors
 
+  @SuppressWarnings("UnusedMethod")
   private Topic(UUID id, @Nullable UUID parentId, String title, String content, long version) {
     super(id, parentId, title);
     this.content = content;
