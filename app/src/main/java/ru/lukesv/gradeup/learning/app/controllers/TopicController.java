@@ -13,12 +13,14 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import ru.lukesv.gradeup.learning.app.dtos.request.CreateTopicRequestDTO;
 import ru.lukesv.gradeup.learning.app.dtos.request.DeleteTopicRequestDTO;
+import ru.lukesv.gradeup.learning.app.dtos.request.PatchTopicRequestDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.CreateTopicResponseDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.GetTopicResponseDTO;
 import ru.lukesv.gradeup.learning.app.dtos.response.GetUserTopicsResponseDTO;
@@ -29,6 +31,7 @@ import ru.lukesv.gradeup.learning.app.services.UserService;
 import ru.lukesv.gradeup.learning.app.validators.CreateTopicRequestValidator;
 import ru.lukesv.gradeup.learning.app.validators.DeleteTopicRequestValidator;
 import ru.lukesv.gradeup.learning.app.validators.GetTopicRequestValidator;
+import ru.lukesv.gradeup.learning.app.validators.PatchTopicRequestValidator;
 import ru.lukesv.shared.ids.UserId;
 
 /** Контроллер для работы с топиками. */
@@ -43,6 +46,8 @@ public class TopicController {
   private final DeleteTopicRequestValidator deleteTopicRequestValidator;
 
   private final GetTopicRequestValidator getTopicRequestValidator;
+
+  private final PatchTopicRequestValidator patchTopicRequestValidator;
 
   private final TopicService topicService;
 
@@ -88,7 +93,7 @@ public class TopicController {
       @Valid @RequestBody DeleteTopicRequestDTO requestBody) {
     String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
     UserId currentUserId = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
-    this.deleteTopicRequestValidator.validate(currentUserId, TopicId.of(topicId));
+    this.deleteTopicRequestValidator.validate(currentUserId, TopicId.of(topicId), requestBody);
     this.topicService.delete(currentUserId, TopicId.of(topicId), requestBody.getVersion());
     return ResponseEntity.noContent().build();
   }
@@ -125,6 +130,31 @@ public class TopicController {
         this.getTopicRequestValidator.validate(currentUserId, TopicId.of(topicId));
     GetTopicResponseDTO responseBody = GetTopicResponseDTO.of(validationResult.getTopic());
     return ResponseEntity.ok(responseBody);
+  }
+
+  /**
+   * Обновляет топик.
+   *
+   * @param accessToken Access токен.
+   * @param topicId ID топика, который надо обновить.
+   * @param requestBody Тело запроса.
+   * @return Ответ.
+   */
+  @PatchMapping("/api/v1/topics/{topicId}")
+  ResponseEntity<?> patchTopic(
+      @AuthenticationPrincipal Jwt accessToken,
+      @PathVariable UUID topicId,
+      @Valid @RequestBody PatchTopicRequestDTO requestBody) {
+    String oAuthUserId = Objects.requireNonNull(accessToken.getSubject());
+    UserId currentUserId = this.userService.getOrCreateByOAuthUserId(oAuthUserId);
+    PatchTopicRequestValidator.Result validationResult =
+        this.patchTopicRequestValidator.validate(currentUserId, TopicId.of(topicId), requestBody);
+    this.topicService.patch(
+        validationResult.getTopic(),
+        validationResult.getUpdatedTitle(),
+        validationResult.getUpdatedContent(),
+        requestBody.getVersion());
+    return ResponseEntity.noContent().build();
   }
 
   // endregion
