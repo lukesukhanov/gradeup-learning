@@ -53,11 +53,12 @@ public class TopicValidations {
   public TopicDTO requireExistsAndGet(UserId ownerId, TopicId topicId) {
     return this.topicService
         .get(ownerId, topicId)
-        .orElseThrow(() ->
-            new ServiceException(
-                HttpStatus.NOT_FOUND,
-                GradeupLearningServiceErrors.TOPIC_NOT_FOUND,
-                Map.of(GradeupLearningServiceErrorDataKeys.TOPIC_ID, topicId)));
+        .orElseThrow(
+            () ->
+                new ServiceException(
+                    HttpStatus.NOT_FOUND,
+                    GradeupLearningServiceErrors.TOPIC_NOT_FOUND,
+                    Map.of(GradeupLearningServiceErrorDataKeys.TOPIC_ID, topicId)));
   }
 
   /**
