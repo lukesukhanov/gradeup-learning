@@ -43,9 +43,6 @@ public final class GetUserTopicsResponseDTO {
     /** Название топика. */
     private final String title;
 
-    /** Число карточек в топике. */
-    private final int cardsCount;
-
     // endregion
     // region Public
 
@@ -58,7 +55,7 @@ public final class GetUserTopicsResponseDTO {
     // region Factories
 
     public static Topic of(ShortTopicDTO topic) {
-      return new Topic(topic.getId(), topic.getParentId(), topic.getTitle(), 0);
+      return new Topic(topic.getId(), topic.getParentId(), topic.getTitle());
     }
 
     // endregion
