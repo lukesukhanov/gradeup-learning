@@ -9,6 +9,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.lukesv.gradeup.learning.app.dtos.service.ShortTopicDTO;
 import ru.lukesv.gradeup.learning.app.dtos.service.TopicDTO;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
@@ -22,6 +23,8 @@ public class TopicService {
   // region Dependencies
 
   private final TopicRepository topicRepository;
+
+  private final TopicCardService topicCardService;
 
   // endregion
   // region Public
@@ -112,11 +115,13 @@ public class TopicService {
    * @param version Версия данных.
    * @return Был ли топик обновлён?
    */
+  @Transactional
   public boolean patch(
       TopicDTO topic,
       @Nullable String updatedTitle,
       @Nullable String updatedContent,
       long version) {
+    TopicId topicId = TopicId.of(topic);
     Map<String, Object> fieldsToUpdate = new HashMap<>();
 
     if (updatedTitle != null && !updatedTitle.equals(topic.getTitle())) {
@@ -129,11 +134,18 @@ public class TopicService {
 
     fieldsToUpdate = Collections.unmodifiableMap(fieldsToUpdate);
 
-    if (!fieldsToUpdate.isEmpty()) {
-      this.topicRepository.patch(TopicId.of(topic), fieldsToUpdate, version);
+    if (fieldsToUpdate.isEmpty()) {
+      return false;
     }
 
-    return !fieldsToUpdate.isEmpty();
+    boolean contentChanged = fieldsToUpdate.containsKey("content");
+    this.topicRepository.patch(topicId, fieldsToUpdate, version);
+
+    if (contentChanged && updatedContent != null) {
+      this.topicCardService.sync(topicId, updatedContent);
+    }
+
+    return true;
   }
 
   // endregion
