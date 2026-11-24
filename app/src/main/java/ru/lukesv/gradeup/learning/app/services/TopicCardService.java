@@ -17,8 +17,6 @@ import ru.lukesv.gradeup.learning.app.repositories.postgres.TopicCardRepository;
 public class TopicCardService {
   // region Dependencies
 
-  private final TopicCardParser topicCardParser;
-
   private final TopicCardRepository topicCardRepository;
 
   // endregion
@@ -28,12 +26,10 @@ public class TopicCardService {
    * Синхронизирует карточки топика с его содержимым.
    *
    * @param topicId ID топика.
-   * @param content Содержимое топика.
-   * @return Карточки топика после синхронизации.
+   * @param parsedCards Разобранные карточки топика.
    */
   @Transactional
-  public List<TopicCard> sync(TopicId topicId, String content) {
-    List<ParsedTopicCard> parsedCards = this.topicCardParser.parse(content);
+  public void sync(TopicId topicId, List<ParsedTopicCard> parsedCards) {
     List<TopicCard> existingCards = this.topicCardRepository.getByTopicId(topicId);
     Set<String> parsedBlockIds = new HashSet<>();
 
@@ -52,8 +48,6 @@ public class TopicCardService {
         this.topicCardRepository.delete(topicId, existingCard.getBlockId());
       }
     }
-
-    return this.topicCardRepository.getByTopicId(topicId);
   }
 
   // endregion

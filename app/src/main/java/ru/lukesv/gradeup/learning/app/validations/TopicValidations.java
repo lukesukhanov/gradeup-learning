@@ -1,5 +1,6 @@
 package ru.lukesv.gradeup.learning.app.validations;
 
+import java.util.List;
 import java.util.Map;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,8 @@ import ru.lukesv.gradeup.learning.app.codes.error.GradeupLearningServiceErrors;
 import ru.lukesv.gradeup.learning.app.constants.GradeupLearningServiceErrorDataKeys;
 import ru.lukesv.gradeup.learning.app.dtos.service.TopicDTO;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
+import ru.lukesv.gradeup.learning.app.services.ParsedTopicCard;
+import ru.lukesv.gradeup.learning.app.services.TopicCardParser;
 import ru.lukesv.gradeup.learning.app.services.TopicService;
 import ru.lukesv.shared.ids.UserId;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
@@ -21,6 +24,8 @@ public class TopicValidations {
   // region Dependencies
 
   private final TopicService topicService;
+
+  private final TopicCardParser topicCardParser;
 
   // endregion
   // region Public
@@ -74,6 +79,23 @@ public class TopicValidations {
       throw new ServiceException(
           HttpStatus.CONFLICT, GradeupLearningServiceErrors.CHILD_TOPIC_EXISTS);
     }
+  }
+
+  /**
+   * Проверяет корректность содержимого топика и возвращает разобранные карточки.
+   *
+   * <ul>
+   *   <li>У каждой карточки задан маркер блока.
+   *   <li>Маркеры имеют формат {@code [0-9a-z]{8}}.
+   *   <li>Маркеры уникальны в пределах содержимого.
+   * </ul>
+   *
+   * @param content Содержимое топика.
+   * @return Разобранные карточки топика.
+   * @throws ServiceException В случае ошибки валидации.
+   */
+  public List<ParsedTopicCard> requireValidContentAndGetCards(String content) {
+    return this.topicCardParser.parse(content);
   }
 
   /**

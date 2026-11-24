@@ -38,14 +38,15 @@ public class TopicCardRepository {
     return this.jdbcClient
         .sql(sqlQuery)
         .param("topicId", topicId.getValue())
-        .query((resultSet, rowNum) ->
-            TopicCard.of(
-                resultSet.getObject("id", UUID.class),
-                resultSet.getObject("topic_id", UUID.class),
-                resultSet.getString("block_id"),
-                TopicCardType.valueOf(resultSet.getString("type")),
-                resultSet.getString("question"),
-                resultSet.getString("answer")))
+        .query(
+            (resultSet, rowNum) ->
+                TopicCard.of(
+                    resultSet.getObject("id", UUID.class),
+                    resultSet.getObject("topic_id", UUID.class),
+                    resultSet.getString("block_id"),
+                    TopicCardType.valueOf(resultSet.getString("type")),
+                    resultSet.getString("question"),
+                    resultSet.getString("answer")))
         .list();
   }
 

@@ -64,17 +64,26 @@ public class TopicCardParser {
       }
 
       if (marker.malformed()) {
-        throw this.invalidBlockId(blockIndex);
+        throw new ServiceException(
+            HttpStatus.BAD_REQUEST,
+            GradeupLearningServiceErrors.TOPIC_CARD_BLOCK_ID_INVALID,
+            Map.of(GradeupLearningServiceErrorDataKeys.BLOCK_INDEX, blockIndex));
       }
 
       String blockId = marker.blockId();
 
       if (blockId == null) {
-        throw this.missingBlockId(blockIndex);
+        throw new ServiceException(
+            HttpStatus.BAD_REQUEST,
+            GradeupLearningServiceErrors.TOPIC_CARD_BLOCK_ID_MISSING,
+            Map.of(GradeupLearningServiceErrorDataKeys.BLOCK_INDEX, blockIndex));
       }
 
       if (!blockIds.add(blockId)) {
-        throw this.duplicateBlockId(blockId);
+        throw new ServiceException(
+            HttpStatus.BAD_REQUEST,
+            GradeupLearningServiceErrors.TOPIC_CARD_BLOCK_ID_DUPLICATE,
+            Map.of(GradeupLearningServiceErrorDataKeys.BLOCK_ID, blockId));
       }
 
       cards.add(
@@ -298,45 +307,6 @@ public class TopicCardParser {
     }
 
     block.setLength(0);
-  }
-
-  /**
-   * Создаёт ошибку отсутствия ID блока.
-   *
-   * @param blockIndex Индекс блока.
-   * @return Ошибка.
-   */
-  private ServiceException missingBlockId(int blockIndex) {
-    return new ServiceException(
-        HttpStatus.BAD_REQUEST,
-        GradeupLearningServiceErrors.TOPIC_CARD_BLOCK_ID_MISSING,
-        Map.of(GradeupLearningServiceErrorDataKeys.BLOCK_INDEX, blockIndex));
-  }
-
-  /**
-   * Создаёт ошибку некорректного ID блока.
-   *
-   * @param blockIndex Индекс блока.
-   * @return Ошибка.
-   */
-  private ServiceException invalidBlockId(int blockIndex) {
-    return new ServiceException(
-        HttpStatus.BAD_REQUEST,
-        GradeupLearningServiceErrors.TOPIC_CARD_BLOCK_ID_INVALID,
-        Map.of(GradeupLearningServiceErrorDataKeys.BLOCK_INDEX, blockIndex));
-  }
-
-  /**
-   * Создаёт ошибку повторяющегося ID блока.
-   *
-   * @param blockId ID блока.
-   * @return Ошибка.
-   */
-  private ServiceException duplicateBlockId(String blockId) {
-    return new ServiceException(
-        HttpStatus.BAD_REQUEST,
-        GradeupLearningServiceErrors.TOPIC_CARD_BLOCK_ID_DUPLICATE,
-        Map.of(GradeupLearningServiceErrorDataKeys.BLOCK_ID, blockId));
   }
 
   // endregion

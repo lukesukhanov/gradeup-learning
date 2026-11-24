@@ -1,5 +1,6 @@
 package ru.lukesv.gradeup.learning.app.validators;
 
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 import ru.lukesv.gradeup.learning.app.dtos.request.PatchTopicRequestDTO;
 import ru.lukesv.gradeup.learning.app.dtos.service.TopicDTO;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
+import ru.lukesv.gradeup.learning.app.services.ParsedTopicCard;
 import ru.lukesv.gradeup.learning.app.validations.TopicValidations;
 import ru.lukesv.shared.ids.UserId;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
@@ -33,6 +35,7 @@ public class PatchTopicRequestValidator {
    *   <li>Топик существует.
    *   <li>Переданная версия данных не устарела.
    *   <li>Название топика не задано или задано корректно.
+   *   <li>Содержимое топика не задано или размечено корректно.
    * </ul>
    *
    * @param currentUserId ID текущего пользователя.
@@ -48,7 +51,11 @@ public class PatchTopicRequestValidator {
         requestBody.getTitle() == null
             ? null
             : this.requireCorrectTitle(currentUserId, topic, requestBody.getTitle());
-    return Result.of(topic, normalizedTitle);
+    List<ParsedTopicCard> parsedCards =
+        requestBody.getContent() == null
+            ? List.of()
+            : this.topicValidations.requireValidContentAndGetCards(requestBody.getContent());
+    return Result.of(topic, normalizedTitle, parsedCards);
   }
 
   // endregion
@@ -95,11 +102,15 @@ public class PatchTopicRequestValidator {
     /** Нормализованное обновлённое название топика. */
     private final @Nullable String normalizedUpdatedTitle;
 
+    /** Разобранные карточки обновлённого содержимого. */
+    private final List<ParsedTopicCard> parsedCards;
+
     // endregion
     // region Factories
 
-    private static Result of(TopicDTO topic, @Nullable String updatedTitle) {
-      return new Result(topic, updatedTitle);
+    private static Result of(
+        TopicDTO topic, @Nullable String updatedTitle, List<ParsedTopicCard> parsedCards) {
+      return new Result(topic, updatedTitle, parsedCards);
     }
 
     // endregion

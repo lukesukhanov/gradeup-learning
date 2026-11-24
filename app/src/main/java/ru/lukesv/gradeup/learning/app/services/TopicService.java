@@ -112,6 +112,7 @@ public class TopicService {
    * @param topic Топик.
    * @param updatedTitle Обновлённое название топика.
    * @param updatedContent Обновлённое содержимое топика.
+   * @param parsedCards Разобранные карточки обновлённого содержимого.
    * @param version Версия данных.
    * @return Был ли топик обновлён?
    */
@@ -120,6 +121,7 @@ public class TopicService {
       TopicDTO topic,
       @Nullable String updatedTitle,
       @Nullable String updatedContent,
+      List<ParsedTopicCard> parsedCards,
       long version) {
     TopicId topicId = TopicId.of(topic);
     Map<String, Object> fieldsToUpdate = new HashMap<>();
@@ -142,7 +144,7 @@ public class TopicService {
     this.topicRepository.patch(topicId, fieldsToUpdate, version);
 
     if (contentChanged && updatedContent != null) {
-      this.topicCardService.sync(topicId, updatedContent);
+      this.topicCardService.sync(topicId, parsedCards);
     }
 
     return true;

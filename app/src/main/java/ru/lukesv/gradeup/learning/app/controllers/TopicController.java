@@ -155,6 +155,7 @@ public class TopicController {
             validationResult.getTopic(),
             validationResult.getNormalizedUpdatedTitle(),
             requestBody.getContent(),
+            validationResult.getParsedCards(),
             requestBody.getVersion());
     PatchTopicResponseDTO responseBody =
         PatchTopicResponseDTO.of(
