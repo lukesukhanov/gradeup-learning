@@ -19,7 +19,16 @@ public enum GradeupLearningServiceErrors implements ServiceError {
   TOPIC_NOT_FOUND("003.0002", "topic.notFound"),
 
   /** У топика есть дочерний топик. */
-  CHILD_TOPIC_EXISTS("003.0003", "topic.childTopicExists");
+  CHILD_TOPIC_EXISTS("003.0003", "topic.childTopicExists"),
+
+  /** У блока-карточки отсутствует ID. */
+  TOPIC_CARD_BLOCK_ID_MISSING("003.0004", "topicCard.blockIdMissing"),
+
+  /** Некорректный ID блока-карточки. */
+  TOPIC_CARD_BLOCK_ID_INVALID("003.0005", "topicCard.blockIdInvalid"),
+
+  /** ID блока-карточки повторяется в топике. */
+  TOPIC_CARD_BLOCK_ID_DUPLICATE("003.0006", "topicCard.blockIdDuplicate");
 
   // endregion
   // endregion
