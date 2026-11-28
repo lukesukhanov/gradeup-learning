@@ -11,10 +11,10 @@ import ru.lukesv.gradeup.learning.app.dtos.service.RepetitionCardDTO;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.shared.ids.UserId;
 
-/** Менеджер для работы с повторением карточек топиков. */
+/** Менеджер для работы с карточками топиков. */
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-public class TopicCardRepetitionManager {
+public class TopicCardManager {
   // region Dependencies
 
   private final TopicCardService topicCardService;

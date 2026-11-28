@@ -7,20 +7,20 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import ru.lukesv.gradeup.learning.app.dtos.service.RepetitionCardDTO;
 
-/** Тело ответа для получения карточек для повторения. */
+/** Тело ответа для получения карточек в случайном порядке для повторения. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
-public final class GetRepetitionCardsResponseDTO {
+public final class GetRepetitionTopicCardsResponseDTO {
   // region Fields
 
-  /** Карточки для повторения. */
+  /** Карточки в случайном порядке для повторения. */
   private final List<Card> cards;
 
   // endregion
   // region Factories
 
-  public static GetRepetitionCardsResponseDTO of(List<RepetitionCardDTO> cards) {
-    return new GetRepetitionCardsResponseDTO(cards.stream().map(Card::of).toList());
+  public static GetRepetitionTopicCardsResponseDTO of(List<RepetitionCardDTO> cards) {
+    return new GetRepetitionTopicCardsResponseDTO(cards.stream().map(Card::of).toList());
   }
 
   // endregion
