@@ -1,14 +1,18 @@
 package ru.lukesv.gradeup.learning.app.repositories.postgres;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import ru.lukesv.gradeup.learning.app.enums.TopicCardType;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.gradeup.learning.app.models.TopicCard;
+import ru.lukesv.gradeup.learning.app.models.TopicCardWithTopicTitle;
+import ru.lukesv.shared.ids.UserId;
 
 /** Репозиторий для работы с карточками топиков. */
 @Repository
@@ -38,16 +42,50 @@ public class TopicCardRepository {
     return this.jdbcClient
         .sql(sqlQuery)
         .param("topicId", topicId.getValue())
-        .query(
-            (resultSet, rowNum) ->
-                TopicCard.of(
-                    resultSet.getObject("id", UUID.class),
-                    resultSet.getObject("topic_id", UUID.class),
-                    resultSet.getString("block_id"),
-                    TopicCardType.valueOf(resultSet.getString("type")),
-                    resultSet.getString("question"),
-                    resultSet.getString("answer")))
-        .list();
+        .query(TopicCard.class)
+        .list()
+        .stream()
+        .filter(Objects::nonNull)
+        .toList();
+  }
+
+  /**
+   * Возвращает карточки владельца по указанным топикам.
+   *
+   * @param ownerId ID владельца.
+   * @param topicIds ID топиков или {@code null}, если нужны карточки всех топиков.
+   * @return Карточки владельца.
+   */
+  public List<TopicCardWithTopicTitle> get(UserId ownerId, @Nullable List<TopicId> topicIds) {
+    List<UUID> selectedTopicIds =
+        topicIds == null ? List.of() : topicIds.stream().map(TopicId::getValue).toList();
+    boolean filterByTopicIds = !selectedTopicIds.isEmpty();
+    String sqlQuery =
+        filterByTopicIds
+            ? """
+            SELECT c.id, c.topic_id, t.title AS topic_title, c.question, c.answer
+            FROM topic_card c
+            JOIN topic t ON t.id = c.topic_id
+            WHERE
+                t.owner_id = :ownerId
+                AND c.topic_id IN (:topicIds);
+            """
+            : """
+            SELECT c.id, c.topic_id, t.title AS topic_title, c.question, c.answer
+            FROM topic_card c
+            JOIN topic t ON t.id = c.topic_id
+            WHERE t.owner_id = :ownerId;
+            """;
+    JdbcClient.StatementSpec statementSpec =
+        this.jdbcClient.sql(sqlQuery).param("ownerId", ownerId.getValue());
+
+    if (filterByTopicIds) {
+      statementSpec = statementSpec.param("topicIds", selectedTopicIds);
+    }
+
+    return statementSpec.query(TopicCardWithTopicTitle.class).list().stream()
+        .filter(Objects::nonNull)
+        .toList();
   }
 
   /**

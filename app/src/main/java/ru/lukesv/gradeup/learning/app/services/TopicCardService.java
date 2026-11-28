@@ -5,11 +5,14 @@ import java.util.List;
 import java.util.Set;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.lukesv.gradeup.learning.app.ids.TopicId;
 import ru.lukesv.gradeup.learning.app.models.TopicCard;
+import ru.lukesv.gradeup.learning.app.models.TopicCardWithTopicTitle;
 import ru.lukesv.gradeup.learning.app.repositories.postgres.TopicCardRepository;
+import ru.lukesv.shared.ids.UserId;
 
 /** Сервис для работы с карточками топиков. */
 @Service
@@ -21,6 +24,17 @@ public class TopicCardService {
 
   // endregion
   // region Public
+
+  /**
+   * Возвращает карточки владельца по указанным топикам.
+   *
+   * @param ownerId ID владельца.
+   * @param topicIds ID топиков или {@code null}, если нужны карточки всех топиков.
+   * @return Карточки владельца.
+   */
+  public List<TopicCardWithTopicTitle> get(UserId ownerId, @Nullable List<TopicId> topicIds) {
+    return this.topicCardRepository.get(ownerId, topicIds);
+  }
 
   /**
    * Синхронизирует карточки топика с его содержимым.
