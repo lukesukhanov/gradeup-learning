@@ -1,5 +1,6 @@
 package ru.lukesv.gradeup.learning.app.validators;
 
+import java.text.Normalizer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +37,8 @@ public class CreateTopicRequestValidator {
    * @throws ServiceException В случае ошибки валидации.
    */
   public Result validate(UserId currentUserId, CreateTopicRequestDTO requestBody) {
-    String normalizedTitle = requestBody.getTitle().trim();
+    String normalizedTitle =
+        Normalizer.normalize(requestBody.getTitle().trim(), Normalizer.Form.NFC);
     TopicId parentId =
         requestBody.getParentId() == null ? null : TopicId.of(requestBody.getParentId());
 

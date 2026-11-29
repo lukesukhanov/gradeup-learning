@@ -1,5 +1,6 @@
 package ru.lukesv.gradeup.learning.app.validators;
 
+import java.text.Normalizer;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -77,7 +78,7 @@ public class PatchTopicRequestValidator {
    */
   private String requireCorrectTitle(UserId currentUserId, TopicDTO topic, String title) {
     this.serviceValidations.requireNotBlankRequestParam("title", title);
-    String normalizedTitle = title.trim();
+    String normalizedTitle = Normalizer.normalize(title.trim(), Normalizer.Form.NFC);
 
     if (!normalizedTitle.equals(topic.getTitle())) {
       TopicId parentTopicId = topic.getParentId() == null ? null : TopicId.of(topic.getParentId());
